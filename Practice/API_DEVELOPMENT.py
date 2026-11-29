@@ -4262,3 +4262,37 @@ async def protected_routes(background_tasks: BackgroundTasks, file: UploadFile =
         "salaries_npr": nepali_rupees
     }
 ''' 
+
+
+
+#LIFESPAN  
+from contextlib import asynccontextmanager  
+from fastapi import FastAPI  
+import time
+
+
+app_state  = {}
+
+@asynccontextmanager
+async def lifespan(app:FastAPI) : 
+    print("system running hudai xa.......")
+    app_state["multiplier"]  = 50  
+    app_state["model_version"] = "v2.5-Pro"
+    print("System ready.......")
+
+    yield 
+
+    app_state.clear()
+    print("system shutting down.....")
+
+app = FastAPI(lifespan=lifespan)
+
+@app.get("/predict-score")
+def user (points : int) : 
+    final_score    = app_state["multiplier"] * points  
+
+    return { 
+        "version" : app_state["model_version"] , 
+        "final_score" : final_score
+    }
+
