@@ -4264,7 +4264,7 @@ async def protected_routes(background_tasks: BackgroundTasks, file: UploadFile =
 ''' 
 
 
-
+'''
 #LIFESPAN  
 from contextlib import asynccontextmanager  
 from fastapi import FastAPI  
@@ -4276,6 +4276,7 @@ app_state  = {}
 @asynccontextmanager
 async def lifespan(app:FastAPI) : 
     print("system running hudai xa.......")
+    time.sleep(2)
     app_state["multiplier"]  = 50  
     app_state["model_version"] = "v2.5-Pro"
     print("System ready.......")
@@ -4296,3 +4297,44 @@ def user (points : int) :
         "final_score" : final_score
     }
 
+
+'''
+
+
+
+
+from contextlib import asynccontextmanager
+from fastapi import FastAPI 
+import httpx
+
+
+app_state = { }
+
+@asynccontextmanager
+async def lifespan(app : FastAPI) : 
+    print(f"app state client start hudai xa............")
+    url   = "https://open.er-api.com/v6/latest/USD"
+    async with httpx.AsyncClient(timeout=15.0) as client : 
+
+        response  = await client.get(url)
+        data = response.json()
+    
+        app_state["npr_rate"]  = data["rates"]["NPR"]
+        print("data load bhayo..........")  
+    
+    yield  
+    app_state.clear()
+    print("system-shutting down.........")
+
+
+app = FastAPI(lifespan=lifespan )
+
+@app.post("/usd-to-npr")
+def nepali_rate (usd:float) : 
+
+    fetch  = app_state["npr_rate"]   * usd
+    return { 
+        "usd" : usd
+        ,"npr" : fetch
+    }
+    
