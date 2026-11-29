@@ -4189,7 +4189,7 @@ def private (a: int , b : int) :
 '''
 
 
-
+''' 
 from fastapi import FastAPI, HTTPException, Security, UploadFile, File, BackgroundTasks
 from fastapi.security import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
@@ -4261,3 +4261,4 @@ async def protected_routes(background_tasks: BackgroundTasks, file: UploadFile =
         "total_employees": total_count,
         "salaries_npr": nepali_rupees
     }
+''' 
