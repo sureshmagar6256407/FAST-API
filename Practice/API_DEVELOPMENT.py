@@ -4343,8 +4343,8 @@ def nepali_rate (usd:float) :
 
 
 
+'''  
 #async,await,backgrount task, fileupload, api key security , corsmiddleware , life span
-
 
 from fastapi import FastAPI , BackgroundTasks , File, HTTPException, Security , UploadFile   
 from contextlib import asynccontextmanager  
@@ -4421,7 +4421,38 @@ async def  csv_file (background_tasks: BackgroundTasks , file:UploadFile = File(
 
     return {"engine": system_store["engine_name"], "live_usd_npr": nepali_rate , "total_transactions": total_txns, "final_npr_amounts": final_npr_amount}
     
+'''
 
-        
- 
+
+
+from fastapi import FastAPI 
+from contextlib import asynccontextmanager
+
+
+
+nlp_state  = {}
+
+@asynccontextmanager
+async def lifespan (app : FastAPI) : 
+    print("programm is started.........")
+
+    nlp_state["model_name"] ="nepali-bert-v1"
+    nlp_state["confidence_threshold"] = 0.75  
+    print("NLP model ready in memory")
+
+    yield  
+    nlp_state.clear()
+    print("NLP model cleared from memory")
+
+
+app  = FastAPI(lifespan = lifespan)
+@app.get("/model-info")
+
+def model_info () : 
+    return { 
+        "model_name" : nlp_state["model_name"]
+        ,"confidence_threshold"  : nlp_state["confidence_threshold"]
+    }
+
+
 
