@@ -4302,7 +4302,7 @@ def user (points : int) :
 
 
 
-
+'''
 from contextlib import asynccontextmanager
 from fastapi import FastAPI 
 import httpx
@@ -4338,3 +4338,90 @@ def nepali_rate (usd:float) :
         ,"npr" : fetch
     }
     
+
+'''
+
+
+
+#async,await,backgrount task, fileupload, api key security , corsmiddleware , life span
+
+
+from fastapi import FastAPI , BackgroundTasks , File, HTTPException, Security , UploadFile   
+from contextlib import asynccontextmanager  
+from fastapi.security import APIKeyHeader  
+from fastapi.middleware.cors import CORSMiddleware    
+import httpx
+
+
+system_store  ={}
+
+@asynccontextmanager  
+async def lifespan(app:FastAPI) : 
+    print("program started........")
+    system_store["engine_name"] = "NepalPay-AI-v1"
+    system_store["service_fee_npr"]= 150.0 
+    print("data saved .......")
+
+    yield  
+
+    system_store.clear()
+    print("system is closed ........")
+
+app  = FastAPI(lifespan=lifespan)
+
+app.add_middleware( 
+    CORSMiddleware , 
+    allow_origins = ["http://localhost:5173"],
+    allow_methods  =["*"] , 
+    allow_headers = ["*"])
+
+api_key_headers  = APIKeyHeader(name="X-Enterprise-Key")
+
+def check_pw (user_pw : str =Security(api_key_headers)) : 
+    if user_pw != "fintech-nepal-2026" : 
+        raise HTTPException ( 
+            status_code= 403 , 
+            detail="the password is incorrect"
+        )
+    return user_pw 
+
+def write_audit_trail(filename:str , total_txns :int) : 
+    with open("remittance_audit.log" ,"a") as f: 
+        f.write(f"Engine: {system_store['engine_name']} | File: {filename} | Count: {total_txns}\n")
+
+    print(f"data haru remittance_audit.log ma save bhayesakeo")
+
+@app.post("/process-remittance" , dependencies=[Security(check_pw)])
+async def  csv_file (background_tasks: BackgroundTasks , file:UploadFile = File(...)) : 
+    if not file.filename.lower().endswith(".csv") : 
+        raise HTTPException ( 
+            status_code= 400  , 
+            detail="ONLY CSV......."
+        )
+    url  ="https://open.er-api.com/v6/latest/USD"
+    async with httpx.AsyncClient(timeout=15.0) as client : 
+        response  = await client.get(url)   
+        data = response.json()
+
+        nepali_rate = data["rates"]["NPR"]
+
+        content  = await file.read()
+        lines  = content.decode("utf-8").splitlines()
+        fee = system_store["service_fee_npr"]
+
+        final_npr_amount  = []
+        for  line  in lines : 
+            if line.strip() : 
+                usd_val  =float(line.strip())
+                npr_total  = round((usd_val  * nepali_rate) + fee , 2)
+                final_npr_amount.append(npr_total)
+
+        total_txns = len(final_npr_amount)
+        background_tasks.add_task(write_audit_trail,file.filename , total_txns)  
+
+    return {"engine": system_store["engine_name"], "live_usd_npr": nepali_rate , "total_transactions": total_txns, "final_npr_amounts": final_npr_amount}
+    
+
+        
+ 
+
