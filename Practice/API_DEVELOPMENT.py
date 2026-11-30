@@ -4458,6 +4458,38 @@ from fastapi import FastAPI , HTTPException , BackgroundTasks , File , UploadFil
 from fastapi.security import APIKeyHeader  
 from fastapi.middleware.cors import CORSMiddleware  
 from contextlib import asynccontextmanager 
+ 
+farm_config   = {}
 
+@asynccontextmanager 
+async def lifespan (app : FastAPI) : 
+    print("the programm is started........")
+    farm_config["max_safe_temp"]  = 35.0  
+    
+    print(f"farm config loaded into ram........")
 
+    yield 
 
+    farm_config.clear()
+    print(f"the programm is stop ...........")
+
+app = FastAPI(lifespan=lifespan)
+
+api_key_header = APIKeyHeader(name="X-Sensor-Key")
+def check_pw (user_pw  : str = Security[api_key_header])  : 
+    if user_pw != "sensor-auth-77" : 
+        raise HTTPException ( 
+            status_code=403 , 
+            detail="Password is wrong"
+        )
+    return user_pw
+
+def log_high_temp(filename: str , alert_count :int) : 
+    with open("temp_alerts.log" ,"a") as f : 
+        f.write(f"File: {filename} | High Temp Alerts: {alert_count}\n")
+
+    print("data is saved on log file")
+
+@app.post("/check-temps" ,dependencies=[Security(check_pw)])
+async def temp (file : UploadFile = File(...)) : 
+    if not file.filename.lower().endswith()
