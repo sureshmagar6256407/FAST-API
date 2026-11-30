@@ -4476,7 +4476,7 @@ async def lifespan (app : FastAPI) :
 app = FastAPI(lifespan=lifespan)
 
 api_key_header = APIKeyHeader(name="X-Sensor-Key")
-def check_pw (user_pw  : str = Security[api_key_header])  : 
+def check_pw (user_pw  : str = Security(api_key_header))  : 
     if user_pw != "sensor-auth-77" : 
         raise HTTPException ( 
             status_code=403 , 
@@ -4491,5 +4491,27 @@ def log_high_temp(filename: str , alert_count :int) :
     print("data is saved on log file")
 
 @app.post("/check-temps" ,dependencies=[Security(check_pw)])
-async def temp (file : UploadFile = File(...)) : 
-    if not file.filename.lower().endswith()
+async def temp (backgroundtasks : BackgroundTasks , file : UploadFile = File(...)) : 
+    if not file.filename.lower().endswith(".csv") : 
+        raise HTTPException ( 
+            status_code= 400  , 
+            detail="ONLY CSV FILE"
+        )
+    content  = await file.read()
+    lines = content.decode("utf-8").splitlines()
+    max_temp  = farm_config["max_safe_temp"]
+
+    high_temp  =  [ 
+        float(line.strip())
+        for line in lines 
+        if line.strip() and float(line.strip()) > max_temp
+    ]
+
+    alert_count  = len(high_temp)
+
+    backgroundtasks.add_task(log_high_temp,file.filename ,alert_count)   
+
+
+    return {"filename": file.filename, "max_safe_temp":max_temp, "high_temp_alerts": alert_count}
+
+    
