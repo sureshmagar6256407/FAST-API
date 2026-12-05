@@ -4529,3 +4529,12 @@ import httpx
 
 app = FastAPI()
 
+
+@app.get("/system-pulse")
+
+async def get_random_quote(client:httpx.AsyncClient): 
+    pass 
+
+async def get_random_user_city(client:httpx.AsyncClient) : 
+    pass
+
