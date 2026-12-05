@@ -4525,16 +4525,37 @@ from fastapi import FastAPI
 import asyncio 
 import httpx
 
-
-
 app = FastAPI()
 
 
-@app.get("/system-pulse")
 
 async def get_random_quote(client:httpx.AsyncClient): 
-    pass 
+    print("random quote is fetching...")
+    url = "https://dummyjson.com/quotes/random"
+
+    response  = await client.get(url)
+    data = response.json()
+
+    return data["quote"]
 
 async def get_random_user_city(client:httpx.AsyncClient) : 
-    pass
+    print("random user city fetching...")
+    url = "https://dummyjson.com/users/1"
+
+    response = await  client.get(url)
+    data = response.json()
+
+    return data["address"]["city"]
+
+@app.get("/system-pulse")
+async def system_pulse () :
+    async with httpx.AsyncClient(timeout=15.0) as client : 
+        random_quote , random_user_city = await asyncio.gather(
+            get_random_quote(client) ,
+            get_random_user_city(client)
+
+        ) 
+    return {"daily_quote": random_quote, "sample_city": random_user_city}
+
+    
 
