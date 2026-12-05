@@ -4454,6 +4454,8 @@ def model_info () :
 '''
 
 
+
+'''
 from fastapi import FastAPI , HTTPException , BackgroundTasks , File , UploadFile ,Security
 from fastapi.security import APIKeyHeader  
 from fastapi.middleware.cors import CORSMiddleware  
@@ -4514,4 +4516,16 @@ async def temp (backgroundtasks : BackgroundTasks , file : UploadFile = File(...
 
     return {"filename": file.filename, "max_safe_temp":max_temp, "high_temp_alerts": alert_count}
 
+''' 
+
+
+
     
+from fastapi import FastAPI
+import asyncio 
+import httpx
+
+
+
+app = FastAPI()
+
