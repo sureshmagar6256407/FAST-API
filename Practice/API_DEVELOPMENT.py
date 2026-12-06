@@ -4560,8 +4560,8 @@ async def system_pulse () :
 '''    
 
 
+'''
 from fastapi import FastAPI , File , UploadFile , BackgroundTasks   ,HTTPException
-
 app  = FastAPI()
 
 def record_word_audit (filename:str , words:int) : 
@@ -4579,9 +4579,9 @@ async def upload_file (background_tasks : BackgroundTasks, file : UploadFile = F
         )  
 
     content  = await file.read()
-    lines  = content.decode("utf-8").splitlines()
+    lines  = content.decode("utf-8")
 
-    word_count   =  len(lines)
+    word_count   =  len(lines.split())
 
     background_tasks.add_task(record_word_audit , file.filename , word_count)
     return { 
@@ -4589,4 +4589,83 @@ async def upload_file (background_tasks : BackgroundTasks, file : UploadFile = F
         "filename" : file.filename , 
         "word_count" : word_count  , 
         "file_type" : file.content_type 
+    }
+'''
+
+
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException, Security, File, UploadFile, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import APIKeyHeader
+
+warehouse_state = {}
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("system is started....")
+    warehouse_state["min_stock"] = 10
+    print("loaded into ram .........")
+
+    yield
+
+    warehouse_state.clear()
+    print("the system is closed......")
+
+
+app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+api_key_header = APIKeyHeader(name="X-Warehouse-Key")
+
+
+def check_pw(user_pw: str = Security(api_key_header)):
+    if user_pw != "stock-guard-2026":
+        raise HTTPException(
+            status_code=403,
+            detail="password is incorrect",
+        )
+    return user_pw
+
+
+def log_reorder_alert(filename: str, low_stock_count: int):
+    with open("reorder_alerts.log", "a", encoding="utf-8") as f:
+        f.write(f"File: {filename} | Low Stock Items: {low_stock_count}\n")
+    print("data saved on reorder_alerts.log file")
+
+
+@app.post("/check-stock", dependencies=[Security(check_pw)])
+async def check_stock(
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...),
+):
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(
+            status_code=400,
+            detail="only CSV File supported",
+        )
+
+    content = await file.read()
+    lines = content.decode("utf-8").splitlines()
+    min_stock = warehouse_state["min_stock"]
+
+    low_stock_items = [
+        int(line.strip())
+        for line in lines
+        if line.strip() and int(line.strip()) < min_stock
+    ]
+    low_count = len(low_stock_items)
+
+    background_tasks.add_task(log_reorder_alert, file.filename, low_count)
+
+    return {
+        "filename": file.filename,
+        "min_stock": min_stock,
+        "low_stock_items": low_count,
     }
