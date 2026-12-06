@@ -4520,7 +4520,7 @@ async def temp (backgroundtasks : BackgroundTasks , file : UploadFile = File(...
 
 
 
-    
+''' 
 from fastapi import FastAPI
 import asyncio 
 import httpx
@@ -4557,5 +4557,36 @@ async def system_pulse () :
         ) 
     return {"daily_quote": random_quote, "sample_city": random_user_city}
 
+'''    
+
+
+from fastapi import FastAPI , File , UploadFile , BackgroundTasks   ,HTTPException
+
+app  = FastAPI()
+
+def record_word_audit (filename:str , words:int) : 
+    with open ("word_audit.log" , "a") as  f : 
+        f.write(f"File: {filename} | Words: {words}\n")
+    print("file saved successfully in word_audit")
     
 
+@app.post("/count-words")
+async def upload_file (background_tasks : BackgroundTasks, file : UploadFile = File(...)) : 
+    if not file.filename.lower().endswith((".csv" ,".txt")) : 
+        raise HTTPException ( 
+            status_code=400 , 
+            detail="ONLY THE CSV OR TXT FILE"
+        )  
+
+    content  = await file.read()
+    lines  = content.decode("utf-8").splitlines()
+
+    word_count   =  len(lines)
+
+    background_tasks.add_task(record_word_audit , file.filename , word_count)
+    return { 
+        "message" :"Thank you the  file uploaded" , 
+        "filename" : file.filename , 
+        "word_count" : word_count  , 
+        "file_type" : file.content_type 
+    }
