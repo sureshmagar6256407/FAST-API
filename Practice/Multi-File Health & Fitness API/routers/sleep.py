@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 router  = APIRouter(
     prefix="/sleep" , 
-    tags=["/Sleep Tracker"]
+    tags=["Sleep Tracker"]
 )
 
 @router.get("/goal")

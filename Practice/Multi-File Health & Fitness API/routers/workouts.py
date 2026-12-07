@@ -2,7 +2,7 @@ from fastapi import  APIRouter
 
 router   = APIRouter(
     prefix="/workouts"     ,
-    tags=["/Workouts"]
+    tags=["Workouts"]
 )
 
 @router.get("/list")
