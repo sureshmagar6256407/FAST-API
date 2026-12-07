@@ -4593,6 +4593,7 @@ async def upload_file (background_tasks : BackgroundTasks, file : UploadFile = F
 '''
 
 
+''' 
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Security, File, UploadFile, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
@@ -4669,3 +4670,4 @@ async def check_stock(
         "min_stock": min_stock,
         "low_stock_items": low_count,
     }
+'''
