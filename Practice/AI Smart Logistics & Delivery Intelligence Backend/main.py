@@ -33,7 +33,7 @@ async def log_and_time_request (request :Request , call_next ) :
     start_time  =  time.time()
     print(f"Incomming -> {request.method} {request.url.path} ")
 
-    response    = await call_next (request)
+    response    = await call_next(request)
 
     duration   =  round (time.time() - start_time , 4)
     response.headers["X-Process-Time"]  = str (duration)
@@ -42,7 +42,11 @@ async def log_and_time_request (request :Request , call_next ) :
     return response
 
 
-app.add_route ( 
-    fleet.router , 
-    shipments.router
-)
+app.include_router(fleet.router)
+app.include_router (shipments.router)
+
+@app.get("/")
+def normal () : 
+    return { 
+        "message" : "hello"
+    }
