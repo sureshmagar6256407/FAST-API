@@ -1,7 +1,8 @@
 from fastapi import FastAPI , Request
 from contextlib import asynccontextmanager    
 from fastapi.middleware.cors import CORSMiddleware
-import time 
+import time  
+from  routers import fleet , shipments 
 
 app_config = {}
 
@@ -40,4 +41,8 @@ async def log_and_time_request (request :Request , call_next ) :
     print (f"Completed -> {request.url.path} duration -> {duration}")
     return response
 
-    
+
+app.add_route ( 
+    fleet.router , 
+    shipments.router
+)
