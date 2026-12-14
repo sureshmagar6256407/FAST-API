@@ -1,5 +1,6 @@
-from fastapi import FastAPI  
-from contextlib import asynccontextmanager  
+from fastapi import FastAPI   , Request
+from contextlib import asynccontextmanager    
+import time
 from fastapi.middleware.cors import CORSMiddleware
 grid_state = {} 
 
@@ -26,3 +27,17 @@ app  = FastAPI(lifespan= lifespan , title="Energy grid backend")
     allow_headers=["*"]
 )  
 
+@app.middleware("http")
+async def log_and_time_request (request : Request ,call_next) : 
+    start_time  = time.time()
+    print(f"Incomming --> {request.method} {request.url.path}")
+
+    response  = await call_next(request)
+
+    duration = round(time.time() - start_time() ,4)
+    response.headers["X-Grid-Latency"] = str(duration)  
+    response.headers["X-Grid-Operator"] = "BagmatiSmartGrid-AI"  
+
+    print(f"completed --> {request.url.path} duration --> {duration}")
+    return response
+    
