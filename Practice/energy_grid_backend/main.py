@@ -2,6 +2,8 @@ from fastapi import FastAPI   , Request
 from contextlib import asynccontextmanager    
 import time
 from fastapi.middleware.cors import CORSMiddleware
+from routers import grid , meter
+
 grid_state = {} 
 
 
@@ -40,4 +42,7 @@ async def log_and_time_request (request : Request ,call_next) :
 
     print(f"completed --> {request.url.path} duration --> {duration}")
     return response
-    
+
+
+app.include_router (  grid.router)
+app.include_router(meter.router)
