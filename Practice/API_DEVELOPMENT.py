@@ -4671,3 +4671,46 @@ async def check_stock(
         "low_stock_items": low_count,
     }
 '''
+
+
+
+
+from fastapi import FastAPI , HTTPException  
+from pydantic import BaseModel  
+
+app   = FastAPI()
+
+
+Todos  : list["Todo"] = []
+
+class Todo(BaseModel) : 
+    id :int   
+    name : str  
+    password  : str 
+    completed  : bool = False  
+
+class TodoResponse (BaseModel) : 
+    id : int 
+    name   : str  
+    completed : bool  
+
+
+
+@app.post("/todos")
+def post_todo (todo : Todo) :   
+    if todo.name.strip() =="" : 
+        raise HTTPException ( 
+            status_code= 400 , 
+            detail="Please dont leave the empty"
+        )  
+
+    if  len(todo.password) <= 8 : 
+        raise HTTPException ( 
+            status_code= 400 , 
+            detail= "The password length must be above "
+        )  
+    Todos.append(todo)
+    return todo
+
+
+        
