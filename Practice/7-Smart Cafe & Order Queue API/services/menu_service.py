@@ -15,7 +15,7 @@ def create_menu_item(payload:MenuItemCreate) -> dict :
     conn = get_db()
     try : 
         with conn.cursor() as cursor : 
-            query    = "INSERT INTO menu_items (name, price , stock) VALUE (%s  , %s , %s )"  
+            query    = "INSERT INTO menu_items (name, price , stock) OUTPUT INSERTED.* VALUE (%s  , %s , %s )"  
             cursor.execute(query , (payload.name , payload.price  , payload.stock))  
             new_item = cursor.fetchone()
         conn.commit()  
