@@ -7,4 +7,9 @@ class TaskCreate(BaseModel) :
 class TaskUpdate (BaseModel) : 
     done : bool 
 
-    
+
+class TaskResponse(BaseModel): 
+    id: int 
+    title: str 
+    subject: str
+    done: bool
