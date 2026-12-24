@@ -71,9 +71,6 @@ def delete_task_db(task_id: int):
             conn.commit()
             return delete_count > 0
 
-            return True 
-        return False 
-
     except Exception : 
         conn.rollback()
         raise  
