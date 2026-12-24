@@ -1,5 +1,7 @@
 from data.database import get_db
-from models.task import TaskCreate ,TaskUpdate  
+from models.task import TaskCreate ,TaskUpdate    
+import httpx 
+import asyncio
 
 def list_tasks():
     conn = get_db()
@@ -76,3 +78,32 @@ def delete_task_db(task_id: int):
         raise  
     finally : 
         conn.close()
+
+
+
+def log_study_event_db(task_id: int | None, message: str):  
+    conn  = get_db()
+    try : 
+        with conn.cursor() as cursor : 
+            query  =("INSERT INTO study_logs(task_id , message) VALUES (%s,%s)")   
+            cursor.execute(query , (task_id , message))   
+            conn.commit()  
+
+    except Exception : 
+        conn.rollback()
+        raise 
+
+    finally : 
+        conn.close()
+
+
+async def fetch_study_quote() : 
+    url  = "https://dummyjson.com/quotes/1"
+    with httpx.AsyncClient(timeout= 15.0) as client :    
+        response  = await client.get(url)
+        data  = response.json()  
+        return  { 
+            "quote" : data["quote"] , 
+            "author" : data["author"]
+        }
+
