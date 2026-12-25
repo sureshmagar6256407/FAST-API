@@ -7,11 +7,15 @@ title VARCHAR (150) NOT NULL  ,
 subject VARCHAR (100) NOT NULL , 
 done BIT NOT NULL DEFAULT  0
 )
+SELECT * FROM tasks ; 
 
- 
+
 CREATE  table study_logs (   
     id INT PRIMARY KEY  IDENTITY(1,1) NOT NULL , 
     task_id INT NULL   , 
     message VARCHAR(250) NOT NULL , 
     created_at DATETIME DEFAULT GETDATE()
 )
+
+
+SELECT * FROM study_logs  ; 

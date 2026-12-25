@@ -1,7 +1,7 @@
 from data.database import get_db
 from models.task import TaskCreate ,TaskUpdate    
 import httpx 
-import asyncio
+
 
 def list_tasks():
     conn = get_db()
@@ -52,7 +52,7 @@ def  update_task_done_db (task_id : int  , payload : TaskUpdate) :
 
             if not task : 
                 raise ValueError ( 
-                    "Task not found"
+                    f"with {task_id} Task not found"
                 )
             conn.commit()
             return task
@@ -99,7 +99,7 @@ def log_study_event_db(task_id: int | None, message: str):
 
 async def fetch_study_quote() : 
     url  = "https://dummyjson.com/quotes/1"
-    with httpx.AsyncClient(timeout= 15.0) as client :    
+    async with httpx.AsyncClient(timeout=15.0) as client :    
         response  = await client.get(url)
         data  = response.json()  
         return  { 
