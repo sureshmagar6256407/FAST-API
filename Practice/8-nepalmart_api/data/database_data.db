@@ -1,0 +1,69 @@
+USE Practice ;   
+
+
+CREATE TABLE products ( 
+    id INT PRIMARY KEY IDENTITY(1,1) NOT NULL , 
+    name VARCHAR(100) NOT NULL , 
+    sku VARCHAR (50) NOT NULL UNIQUE  , 
+    unit_price DECIMAL (10,2) NOT NULL   , 
+    stock_quantity INT NOT NULL  DEFAULT 0  , 
+    proof_path VARCHAR(255) NULL 
+)  ; 
+   
+INSERT INTO products  (name , sku , unit_price , stock_quantity ,proof_path)
+VALUES  
+('Basmati Rice 5kg' , 'RICE-5KG',1150.00 , 40 , NULL)  ,
+('Sunflower Oil 1L' , 'OIL-1L',280.00 , 65 , NULL),
+('CTC Tea 500g' , 'TEA-500G',320.00 , 8 , NULL)
+
+SELECT * FROM products ; 
+
+
+
+
+
+
+
+
+CREATE TABLE invoices ( 
+    id INT PRIMARY KEY IDENTITY (1,1) NOT NULL  , 
+    customer_name VARCHAR(100) NOT NULL  , 
+    product_id INT NOT NULL REFERENCES products(id)     , 
+    quantity int NOT NULL  ,   
+    total_amount  DECIMAL (10, 2) NOT NULL  , 
+    status VARCHAR(20) NOT NULL DEFAULT 'paid' CHECK (status IN ('paid', 'cancelled'))  , 
+    created_at DATETIME NOT NULL DEFAULT  GETDATE()
+) ; 
+
+INSERT INTO invoices (customer_name , product_id , quantity  , total_amount , [status])
+VALUES
+('suresh pun', 1 , 2 , 2300.00 , 'paid')    ,  
+('tekam oli' , 2,3,840.00 ,'paid')
+
+SELECT * FROM invoices ; 
+
+
+
+
+
+
+
+
+
+
+CREATE TABLE audit_logs ( 
+    id INT PRIMARY KEY IDENTITY (1,1) NOT NULL  ,  
+    entity VARCHAR(30) NOT NULL CHECK (entity IN ('product', 'invoice')) ,    
+    entity_id INT NOT NULL  , 
+    action VARCHAR(40) NOT NULL CHECK (action IN ('created', 'stock_updated', 'proof_uploaded', 'cancelled')),
+    detail VARCHAR (250) NOT NULL  , 
+    created_at DATETIME NOT NULL DEFAULT GETDATE()
+
+); 
+
+INSERT INTO audit_logs (entity , entity_id , [action] , detail )    
+VALUES  
+('product' ,  1, 'created' ,'Initial stock loaded for Basmati Rice 5kg') , 
+('invoice' ,1 ,'created' , 'Initial paid invoice for Bikram Thapa')  
+
+SELECT * FROM audit_logs;
