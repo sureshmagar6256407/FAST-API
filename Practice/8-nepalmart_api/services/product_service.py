@@ -1,5 +1,5 @@
 from data.database import get_db  
-from  models.product import ProductCreate , ProductStockUpdate , ProductResponse    
+from  models.product import ProductCreate , ProductStockUpdate    
 
 
 def list_products() : 
@@ -20,7 +20,10 @@ def  get_product(product_id : int) :
         with conn.cursor() as cursor : 
             querry  = "SELECT * FROM products WHERE id =%s"
             cursor.execute(querry ,(product_id ,))
-            product = cursor.fetchone()   
+            product = cursor.fetchone()     
+
+            if not product : 
+                raise ValueError (f"with {product_id} not found")
             
             return product   
 
