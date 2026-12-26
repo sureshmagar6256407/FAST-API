@@ -37,7 +37,7 @@ def create_product(payload: ProductCreate) :
     try :  
         with conn.cursor() as cursor : 
             querry  = "INSERT INTO products (name , sku , unit_price , stock_quantity) OUTPUT INSERTED.* VALUES (%s ,%s ,%s ,%s)"
-            cursor.execute(querry, (payload.name , payload.sku , payload.unit_price , payload.stock_qty))
+            cursor.execute(querry, (payload.name , payload.sku , payload.unit_price , payload.stock_quantity))
             product = cursor.fetchone()
 
         conn.commit() 
@@ -70,7 +70,7 @@ def adjust_stock(product_id:int , payload: ProductStockUpdate) :
             cursor.execute (querry , (payload.delta_qty , product_id))
             update_product = cursor.fetchone()
 
-        conn.commmit()
+        conn.commit()
         return update_product
 
             

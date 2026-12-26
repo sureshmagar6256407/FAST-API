@@ -96,3 +96,4 @@ def write_audit_log(entity : str, entity_id:int, action:str, detail:str) :
         raise 
     finally : 
         conn.close()
+        
