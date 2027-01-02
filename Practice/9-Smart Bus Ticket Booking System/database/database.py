@@ -14,3 +14,4 @@ def get_db() :
         as_dict= True
     ) 
     return conn 
+
